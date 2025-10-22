@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Cadastro - UploadProj</title>
+<style>
+  :root{ --bg:#0b1220; --card:#0f1726; --muted:#9aa7b8; --accent:#10b981; --radius:12px; color:#e6eef8; font-family:Inter,Arial,Helvetica,sans-serif}
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,#071027 0%,#0b1220 100%);display:flex;align-items:center;justify-content:center}
+  .card{width:100%;max-width:720px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:28px;border-radius:var(--radius);box-shadow:0 18px 40px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+  h1{margin:0 0 6px;font-size:1.4rem}
+  p{color:var(--muted);margin:0 0 18px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  input{flex:1;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--card);color:var(--e6);outline:none;background:transparent;color:var(--e6);font-size:0.95rem}
+  label{display:block;color:#cfe7ff;font-weight:600;margin-bottom:8px}
+  .field{width:100%;margin-bottom:14px}
+  .btn{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(16,185,129,0.12);background-color:var(--accent);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 8px 26px rgba(16,185,129,0.12)}
+  .message{margin-top:14px;padding:12px;border-radius:8px;display:none;font-weight:600}
+  .message.success{background:rgba(16,185,129,0.08);color:#b7f5df;border:1px solid rgba(16,185,129,0.12);display:block}
+  .message.error{background:rgba(239,68,68,0.06);color:#ffd6d6;border:1px solid rgba(239,68,68,0.10);display:block}
+  small{display:block;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Cadastro de Usuário</h1>
+    <p>Formulário de cadastro. Os dados serão enviados para <code>POST /register</code>.</p>
+
+    <div class="field">
+      <label>Username</label>
+      <input id="username" placeholder="nome de usuário" />
+    </div>
+
+    <div class="field">
+      <label>Nome</label>
+      <input id="name" placeholder="Seu nome completo" />
+    </div>
+
+    <div class="field">
+      <label>Email</label>
+      <input id="email" type="email" placeholder="seu@exemplo.com" />
+    </div>
+
+    <div class="field">
+      <label>Senha</label>
+      <input id="password" type="password" placeholder="senha" />
+      <small>A senha será hasheada antes de ser armazenada (bcrypt).</small>
+    </div>
+
+    <button id="btn" class="btn">Criar Conta</button>
+    <div id="msg" class="message"></div>
+  </div>
+
+<script>
+const btn = document.getElementById('btn');
+const msg = document.getElementById('msg');
+btn.addEventListener('click', async () => {
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+  msg.className = 'message';
+  const payload = {
+    username: document.getElementById('username').value.trim(),
+    name: document.getElementById('name').value.trim(),
+    email: document.getElementById('email').value.trim(),
+    password: document.getElementById('password').value
+  };
+  if (!payload.username || !payload.email || !payload.password) {
+    msg.className = 'message error';
+    msg.textContent = 'Preencha username, email e senha.';
+    btn.disabled = false; btn.textContent = 'Criar Conta';
+    return;
+  }
+  try {
+    const res = await fetch('http://localhost:3000/register', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(()=>({}));
+    if (res.ok) {
+      msg.className = 'message success';
+      msg.textContent = `Cadastro realizado (id: ${data.userId}).`;
+    } else {
+      msg.className = 'message error';
+      msg.textContent = data.message || 'Falha no cadastro';
+    }
+  } catch (e) {
+    msg.className = 'message error';
+    msg.textContent = 'Erro de conexão com o servidor.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Criar Conta';
+  }
+});
+</script>
+</body>
+</html>

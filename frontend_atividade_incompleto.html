@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trabalho - Upload Múltiplo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root{
+            --bg-1: linear-gradient(135deg,#0f172a 0%, #0b1220 100%);
+            --card-bg: rgba(255,255,255,0.06);
+            --glass: rgba(255,255,255,0.06);
+            --accent: #7c3aed;
+            --accent-2: #06b6d4;
+            --muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --radius: 14px;
+            --shadow: 0 10px 30px rgba(2,6,23,0.6);
+            --gap: 18px;
+            font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+
+        html,body{
+            height:100%;
+            margin:0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 28px;
+            color: #e6eef8;
+            -webkit-font-smoothing:antialiased;
+            -moz-osx-font-smoothing:grayscale;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            padding: 28px;
+            border-radius: var(--radius);
+            background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(8px) saturate(120%);
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #f8fafc;
+            margin: 0 0 6px 0;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--muted);
+            margin-bottom: 18px;
+        }
+
+        .form-group {
+            margin-bottom: var(--gap);
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #e6eef8;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        /* modern file input using pseudo-file button */
+        .file-wrapper{
+            display:flex;
+            gap:12px;
+            align-items:center;
+        }
+
+        input[type="file"] {
+            flex:1;
+            appearance: none;
+            -webkit-appearance: none;
+            background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            border: 1px dashed rgba(255,255,255,0.06);
+            padding: 14px 16px;
+            border-radius: 12px;
+            color: #e6eef8;
+            cursor: pointer;
+            transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        input[type="file"]:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: rgba(0, 217, 255, 0.65);
+            box-shadow: 0 6px 20px rgba(124,58,237,0.08);
+        }
+
+        input[type="file"]:focus {
+            box-shadow: 0 6px 24px rgb(0, 217, 255);
+            border-color: rgba(6,182,212,0.85);
+        }
+
+        /* Button */
+        button {
+            width: 100%;
+            padding: 12px 14px;
+            background-color: #10b981;      /* botão inteiro verde sólido */
+            background-image: none;         /* remove gradiente */
+            color: white;
+            font-weight: 700;
+            border-radius: 12px;
+            transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease, background-color .12s;
+            cursor: pointer;
+            border: 1px solid rgba(16,185,129,0.12);
+            box-shadow: 0 8px 30px rgba(16,185,129,0.18), inset 0 -2px 0 rgba(0,0,0,0.06);
+            font-size: 0.98rem;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(5,150,105,0.22), inset 0 -2px 0 rgba(0,0,0,0.04);
+            background-color: #059669;     /* ligeira escurecida ao passar o mouse */
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(-1px);
+            background-color: #047f56;
+        }
+
+        button:disabled {
+            background-color: rgba(16,185,129,0.35);
+            background-image: none;
+            cursor: not-allowed;
+            opacity: 0.85;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .message-box {
+            margin-top: 18px;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            display: none; /* Escondido por padrão */
+            font-size: 0.95rem;
+            align-items:center;
+        }
+
+        .message-box.success {
+            background: linear-gradient(90deg, rgba(16,185,129,0.12), rgba(16,185,129,0.06));
+            color: #b7f5df;
+            border: 1px solid rgba(16,185,129,0.18);
+        }
+
+        .message-box.error {
+            background: linear-gradient(90deg, rgba(239,68,68,0.08), rgba(239,68,68,0.04));
+            color: #ffd6d6;
+            border: 1px solid rgba(239,68,68,0.12);
+        }
+
+        .message-box.alert {
+            background: linear-gradient(90deg, rgba(250,204,21,0.08), rgba(250,204,21,0.04));
+            color: #fff6d6;
+            border: 1px solid rgba(250,204,21,0.12);
+        }
+
+        /* small helper text */
+        .hint {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        /* responsive */
+        @media (max-width:520px){
+            .container{ padding:18px; border-radius:12px; }
+            button{ font-size:0.95rem; padding:12px; }
+            input[type="file"]{ padding:12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Atividade: Upload Múltiplo</h1>
+        <p class="subtitle">Implemente a lógica de envio de múltiplos arquivos para o servidor em `http://localhost:3000/upload`.</p>
+        
+        <div class="form-group">
+            <label for="arquivoInput">Arquivos para Upload:</label>
+            <!-- 🚨 OBRIGATÓRIO: Habilitar a seleção múltipla e definir o campo 'meusArquivos' -->
+            <input 
+                type="file" 
+                id="arquivoInput" 
+                name="meusArquivos" 
+                multiple 
+                accept="image/png, image/jpeg" 
+            >
+        </div>
+
+        <button id="enviarBtn">Enviar Arquivos</button>
+        
+        <div id="messageBox" class="message-box"></div>
+    </div>
+
+    <script>
+        // Variáveis de elementos
+        const enviarBtn = document.getElementById('enviarBtn');
+        const messageBox = document.getElementById('messageBox');
+        const arquivoInput = document.getElementById('arquivoInput');
+
+        // Adiciona o listener ao botão
+        enviarBtn.addEventListener('click', enviarArquivos);
+
+        // --- FUNÇÕES DE UTILIDADE (Já prontas) ---
+
+        function exibirMensagem(mensagem, tipo) {
+            messageBox.textContent = mensagem;
+            messageBox.className = `message-box ${tipo}`;
+            messageBox.style.display = 'block';
+        }
+
+        function limparMensagem() {
+            messageBox.textContent = '';
+            messageBox.className = 'message-box';
+            messageBox.style.display = 'none';
+        }
+
+        // --- FUNÇÃO PRINCIPAL (A SER IMPLEMENTADA) ---
+
+        async function enviarArquivos() {
+            limparMensagem();
+            enviarBtn.disabled = true;
+            enviarBtn.textContent = 'Enviando...';
+            
+            try {
+                // 1. COLETAR ARQUIVOS
+                const arquivos = arquivoInput.files;
+
+                if (arquivos.length === 0) {
+                    exibirMensagem('Nenhum arquivo selecionado.', 'alert');
+                    return;
+                }
+
+                // ----------------------------------------------------
+                //  IMPLEMENTAÇÃO NECESSÁRIA PELO ALUNO:
+                //
+                // 2. CRIAR O OBJETO FormData
+                // 3. FAZER O LOOP (for...of)
+                // 4. USAR formData.append('meusArquivos', arquivoAtual)
+                // 5. EXECUTAR O FETCH
+                // 6. TRATAR response.ok e response.json()
+                // ----------------------------------------------------
+
+                // Código do aluno deve vir aqui.
+
+                const input = document.createElement('arquivoInput');
+                const arquivosSelecionados = input.files;
+                const formData = new FormData();
+
+                for (const arquivoAtual of arquivos) {
+                    formData.append('meusArquivos', arquivoAtual);
+
+                }
+
+                const response = await fetch('http://localhost:3000/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const result = await response.json().catch(() => ({}));
+                    const count = Array.isArray(result.files) ? result.files.length : arquivos.length;
+                    exibirMensagem(`Upload de ${count} arquivos concluido com sucesso.`, 'success');
+                } else {
+                    const errorData = await response.json().catch(() => ({ message: 'Erro desconhecido' }));
+                    exibirMensagem(`Falha de upload: ${errorData.message || 'Erro desconhecido'}`, 'error');
+                }
+                // --- FIM DO CÓDIGO DO ALUNO ---
+
+            } catch (error) {
+                console.error('Erro de requisição:', error);
+                exibirMensagem(`Erro de conexão com o servidor. Verifique o console.`, 'error');
+            } finally {
+                enviarBtn.disabled = false;
+                enviarBtn.textContent = 'Enviar Arquivos';
+            }
+        }
+    </script>
+</body>
+</html>
